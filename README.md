@@ -1,10 +1,10 @@
 # My-Librarium
 
-A responsive household book-library frontend prototype with a visual map of physical bookcases.
+A responsive household book-library frontend with a visual map of physical bookcases. The current source is a separate client for the existing Librarium API, not a replacement backend.
 
-## Current status
+## Current source status
 
-This is the latest standalone prototype, not a fork of the Librarium backend. It uses sample books and browser localStorage. The Add Book dialog follows Librarium's ISBN/title/manual flow: it tries the same-origin Librarium ISBN endpoint when available and otherwise uses Open Library to fill title, author and cover data. Saving still remains local to each browser/device; clearing browser storage resets it. Do not use it as the only record of your real collection.
+The main branch includes the live-account frontend, through [98fc09f](https://github.com/adamrfreeman644/My-Librarium/commit/98fc09fd03daaeaeff285e8b61b18f24a0006a62) (shelf positions and full-shelf end-book movement). The index loads `session.js` and `account-live.js` for authentication, API-backed catalogue records, shared library/shelf actions and series work. A current Librarium API must be reachable at same-origin `/api/v1`; a static-only test server does not provide that API. Do not confuse earlier localStorage demo behaviour with the current live catalogue. No numeric release is declared here, and this source commit is not proof that a particular Docker deployment has been updated.
 
 ## Features
 
@@ -24,13 +24,13 @@ Layout: left A–E, right F–I, with A and F nearest the headboard. Default cap
 
 ## Run locally
 
-No build or npm dependencies are required.
+The frontend has no npm build requirement. To inspect static assets without the Librarium backend:
 
 ```sh
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080.
+Open http://localhost:8080. A live sign-in/catalogue requires the same-origin API integration.
 
 ## Run with Docker
 
@@ -38,11 +38,12 @@ Open http://localhost:8080.
 docker compose up -d --build
 ```
 
-Open http://SERVER-IP:3001. Change the host port in compose.yaml if it is already used. The container serves static files only; records remain in the browser, not Docker storage. No access control is provided by this standalone container, so use your normal private network/reverse-proxy access controls.
+The checked-in Compose example defaults to host port 3001; change the host port if occupied. The static nginx container must be paired with the existing same-origin Librarium API route (for example, via the deployment's reverse proxy). The Librarium backend authenticates requests and stores catalogue records; the static image alone does not provide backend storage or access control. Preserve HTTPS and private network boundaries when configuring access.
 
 ## Source
 
-- `dist/index.html` — complete editable HTML/CSS/JavaScript source.
+- `dist/index.html` — HTML/CSS base and application UI.
+- `dist/session.js` and `dist/account-live.js` — current session handling and live API-backed workflow.
 - `Dockerfile`, `nginx.conf`, `compose.yaml` — optional static hosting.
 - No Sites identity, credentials, production data or hosted access tokens are included.
 
@@ -50,7 +51,7 @@ The UI currently requests fonts from Google Fonts and falls back to local fonts 
 
 ## Next integration work
 
-Connect authentication and book/series actions to the existing Librarium API; verify compatibility with the installed version; implement reliable create verification, automatic series suggestions, metadata/cover lookup and persistent shared shelf settings.
+Verify authentication, book/series edits and shelf ordering against the actual installed Librarium API before treating a deployment as current. Keep the upstream backend independent; the frontend cannot provide catalogue services by itself.
 
 Upstream projects:
 - https://github.com/FireBall1725/librarium-web
