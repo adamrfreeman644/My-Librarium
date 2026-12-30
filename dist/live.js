@@ -11,22 +11,6 @@
   const savedToken = sessionStorage.getItem('librarium-access');
   const state = { token: savedToken && !['undefined', 'null'].includes(savedToken) ? savedToken : '', libraries: [], shelves: new Map(), loaded: false };
   if (!state.token) sessionStorage.removeItem('librarium-access');
-  const accountAction = document.getElementById('accountAction');
-  function updateAccountAction() {
-    accountAction.textContent = state.token ? 'Log out' : 'Log in';
-    accountAction.disabled = false;
-  }
-  accountAction.addEventListener('click', () => {
-    if (state.token) {
-      sessionStorage.removeItem('librarium-access');
-      window.location.reload();
-      return;
-    }
-    if (!document.getElementById('liveLogin')) loginScreen();
-    document.getElementById('liveIdentifier').focus();
-  });
-  updateAccountAction();
-
 
   async function api(path, options = {}) {
     const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers };
@@ -37,7 +21,6 @@
       state.token = '';
       state.loaded = false;
       state.libraries = [];
-      if (path !== '/auth/login') loginScreen('Your session expired. Sign in again.');
       throw new Error(path === '/auth/login' ? 'Username or password was not accepted.' : 'Your session expired. Sign in again.');
     }
     if (!response.ok) {
@@ -54,8 +37,6 @@
   }
 
   function loginScreen(message = '') {
-    updateAccountAction();
-    if (modal.open) modal.close();
     books = [];
     state.loaded = false;
     state.libraries = [];
@@ -81,7 +62,6 @@
       const data = await api('/auth/login', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
       if (typeof data?.access_token !== 'string' || !data.access_token) throw new Error('The login response did not include an access token.');
       state.token = data.access_token; sessionStorage.setItem('librarium-access', state.token);
-      updateAccountAction();
       await loadLive();
     } catch (error) { loginScreen(error.message); }
   }

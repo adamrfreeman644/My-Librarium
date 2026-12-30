@@ -49,6 +49,22 @@ The checked-in Compose example defaults to host port 3001; change the host port 
 
 The UI currently requests fonts from Google Fonts and falls back to local fonts when unavailable.
 
+## Edition measurements and shelf optimisation
+
+The live-account UI now includes a global ISBN/title scan and width entry workflow, optional sprayed-edge support measurements, the combined move checklist, and a preview/apply width optimiser. The sidecar stores measurements independently from the main catalogue and verifies every library/edition request with the signed-in user's existing Librarium token. Back up the `edition-widths` volume alongside catalogue data.
+
+Set `LIBRARIUM_API_BASE` to the internal API base URL and attach the measurement service to the same trusted Docker network as the API (an external network override may be required). The compose example does not publish the measurement-service port; nginx routes same-origin `/width-api/`. Retain your existing same-origin `/api/v1` proxy. Keep the API and width service off the public network.
+
+The optimiser uses a 570 mm width limit and defaults to 17 books per shelf. A deployment-specific `move-config.js` can be mounted read-only over the empty example in `dist/`. To preserve a local custom shelf rule, set the map using the relevant library ID and shelf code. For example, with synthetic identifiers:
+
+```js
+window.MY_LIBRARY_SHELF_OVERRIDES = {
+  "example-library-id": { "B6": { limit: 34, labels: ["Personal collection"] } }
+};
+```
+
+Custom labels are allowed only on the configured shelf. Set the exact local label and library ID privately; never publish those values or local catalogue records. The 570 mm limit still applies. The running deployment's configuration is not modified by this source update.
+
 ## Next integration work
 
 Verify authentication, book/series edits and shelf ordering against the actual installed Librarium API before treating a deployment as current. Keep the upstream backend independent; the frontend cannot provide catalogue services by itself.

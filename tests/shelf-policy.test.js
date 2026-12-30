@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const {policy}=require('../dist/shelf-policy');
+const lib={id:'fixture'}, shelf={code:'B6'};
+const config={fixture:{B6:{limit:34,labels:['Local category']}}};
+assert.deepEqual(policy(lib,shelf,{}),{limit:17,labels:[]});
+assert.deepEqual(policy(lib,shelf,config),{limit:34,labels:['Local category']});
+assert.deepEqual(policy({id:'other'},shelf,config),{limit:17,labels:[]});
+assert.deepEqual(policy(lib,{code:'B5'},config),{limit:17,labels:[]});
+assert.equal(policy(lib,shelf,{fixture:{B6:{limit:999}}}).limit,17);
+assert.equal(policy(lib,shelf,{fixture:{B6:{limit:0}}}).limit,17);
+const sorter=require('../dist/width-sorter');
+assert.equal(sorter.adjacent('B6','C6'),true);
+assert.equal(sorter.adjacent('B6','B5'),false);
+assert.equal(sorter.sum([{width:5700}]),5700);
+assert.equal(sorter.known([{width:null}]),false);
+console.log('10 shelf policy and width sorter assertions passed');

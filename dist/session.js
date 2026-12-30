@@ -64,7 +64,7 @@ window.LibrariumSession = (() => {
   };
   const request = async (path, options = {}) => {
     const url = new URL(path, location.origin);
-    if (url.origin !== location.origin || !/^\/(api\/v1|series-assistant)\//.test(url.pathname))
+    if (url.origin !== location.origin || !/^\/(api\/v1|series-assistant|width-api)\//.test(url.pathname))
       throw new Error('Unrecognized Librarium address.');
     const login = url.pathname === '/api/v1/auth/login';
     let current = login ? '' : access();
